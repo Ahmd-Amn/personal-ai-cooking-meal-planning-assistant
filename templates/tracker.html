@@ -37,8 +37,10 @@
 {% for key,label in [('kcal','Calories (kcal)'),('protein_g','Protein (g)'),('carbs_g','Carbohydrate (g)'),('fat_g','Fat (g)')] %}
 <label>{{ label }}<input class="form-control" name="{{ key }}" type="number" value="{{ preview['values'][loop.index0] }}" min="0" max="10000" step="any" required></label>
 {% endfor %}<div class="form-actions gap-4"><button class="btn btn-primary" name="action" value="save_custom">Confirm and save meal</button></div></form>{% endif %}
-<h2>Daily total</h2><p>{{ nutrients(daily) }}</p>
-<h2>Seven days ending {{ selected }}</h2><p>{{ nutrients(weekly) }}</p>
+<div class="nutrition-grid">
+  <div><h2>Daily total</h2><p>{{ nutrients(daily) }}</p></div>
+  <div><h2>Seven days ending {{ selected }}</h2><p>{{ nutrients(weekly) }}</p></div>
+</div>
 {% for row in custom %}<section id="food-log-{{ row.id }}" class="saved-food-entry" tabindex="-1"><h3 data-user-content>{{ row.meal_name }}</h3><p data-user-content>{{ row.portion }}</p>
 <p>{{ nutrients([row.kcal,row.protein_g,row.carbs_g,row.fat_g]) }} · Reviewed nutrition</p>
 <form method="post">{{ token() }}<input type="hidden" name="id" value="{{ row.id }}"><button class="btn btn-primary" name="action" value="delete_custom" data-confirm="Delete {{ row.meal_name }}? This cannot be undone." aria-label="Delete {{ row.meal_name }}">Delete meal</button></form></section>{% endfor %}

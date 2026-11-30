@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-type="software">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover">
 <meta name="page-type" content="software"><meta name="site-kind" content="software">
 <meta name="csrf-token" content="{{ session.csrf_token }}">
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
@@ -20,7 +20,7 @@
 <div class="page-shell">
 {% include 'navigation.html' %}
 <main id="main">
-<div class="workspace-hero" data-enter><div><p class="eyebrow">Your everyday kitchen</p><h1>{% block heading %}{% endblock %}</h1><p>{% block description %}{% endblock %}</p></div>
+<div class="workspace-hero" data-enter><div><h1>{% block heading %}{% endblock %}</h1><p>{% block description %}{% endblock %}</p></div>
 <div class="workspace-photo"><img src="{{ url_for('static', filename='images/') }}{% block image %}{% endblock %}.webp" alt="" fetchpriority="high"></div></div>
 <div class="workspace-content">{% block content %}{% endblock %}</div>
 {% include 'library.html' %}

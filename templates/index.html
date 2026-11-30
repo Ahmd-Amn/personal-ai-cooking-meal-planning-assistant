@@ -2,7 +2,7 @@
 <html lang="en" data-type="software">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
   <meta name="theme-color" content="#171d19">
@@ -29,9 +29,10 @@
     <main id="main">
       <section class="hero" aria-labelledby="hero-title" data-enter>
         <div class="hero-copy">
-          <p class="eyebrow">AI Chef</p>
-          <h1 id="hero-title">Recipes from<br><em>your ingredients.</em></h1>
-          <p class="intro">Find a recipe, plan your meals, and keep track of what you eat. Sign in to save your cooking history.</p>
+          <div class="recipe-introduction">
+            <h1 id="hero-title">Recipes from<br><em>your ingredients.</em></h1>
+            <p class="intro">Find a recipe, plan your meals, and keep track of what you eat. Sign in to save your cooking history.</p>
+          </div>
           <form id="recipeForm" class="recipe-form">
             <label for="ingredients">What’s on your counter?</label>
             <div class="ingredient-editor">
@@ -43,7 +44,7 @@
         </div>
         <div class="recipe-preview" id="recipePreview">
           <div id="previewArt" class="hero-photo"><img src="{{ url_for('static', filename='images/5.webp') }}" alt="Prepared dishes with fresh vegetables and herbs" fetchpriority="high"></div>
-          <section id="recipeContainer" class="result hidden" aria-labelledby="result-title"><div class="result-heading"><p class="eyebrow">Made for your kitchen</p><h2 id="result-title">Your recipe</h2></div><div class="recipe-actions"><button id="startCooking" type="button">Start cooking</button><button id="favoriteBtn" type="button" aria-pressed="false">Add to favorites</button></div><div id="recipeContent"></div></section>
+          <section id="recipeContainer" class="result hidden" aria-labelledby="result-title"><div class="result-heading"><h2 id="result-title">Your recipe</h2></div><div class="recipe-actions"><button id="startCooking" type="button">Start cooking</button><button id="favoriteBtn" type="button" aria-pressed="false">Add to favorites</button></div><div id="recipeContent"></div></section>
         </div>
       </section>
       <section id="loading" class="status hidden" role="status" aria-live="polite"><span>Making your recipe…</span><div class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div></section>

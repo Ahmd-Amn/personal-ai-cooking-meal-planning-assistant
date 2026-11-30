@@ -1,25 +1,29 @@
 <header class="site-header navbar">
   <a class="brand navbar-brand" href="/" translate="no">AI Chef<img class="brand-logo" src="{{ url_for('static', filename='images/ai-chef-logo.svg') }}" width="40" height="40" alt=""></a>
-  <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNavigation" hidden>Menu</button>
-  <nav id="primaryNavigation" class="header-actions nav" aria-label="Main navigation">
-    <a href="/" {% if request.path == '/' and not request.args.get('library') %}aria-current="page"{% endif %}>Recipes</a>
+  {% macro tab(href, label, icon, current, id=None) %}
+  <a href="{{ href }}"{% if id %} id="{{ id }}" aria-controls="library" aria-expanded="false"{% endif %}{% if current %} aria-current="page"{% endif %}>
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="{{ icon }}"/></svg><span>{{ label }}</span>
+  </a>
+  {% endmacro %}
+  <nav class="primary-tabs" aria-label="Main navigation">
+    {{ tab('/', 'Recipes', 'M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z M9 21v-7h6v7', request.path == '/' and not request.args.get('library')) }}
     {% if session.get('user_id') %}
-    <a href="/planner" {% if request.path == '/planner' %}aria-current="page"{% endif %}>Meal planner</a>
-    <a href="/tracker" {% if request.path == '/tracker' %}aria-current="page"{% endif %}>Food tracker</a>
+    {{ tab('/planner', 'Planner', 'M4 6h16v15H4z M4 10h16 M8 3v5 M16 3v5 M8 14h3 M13 14h3', request.path == '/planner') }}
+    {{ tab('/tracker', 'Tracker', 'M4 4v16h16 M8 16v-4 M13 16V8 M18 16V5', request.path == '/tracker') }}
     {% endif %}
-    <a id="historyBtn" href="/?library=history" {% if request.args.get('library') == 'history' %}aria-current="page"{% endif %}>History</a>
-    <a id="favoritesBtn" href="/?library=favorites" {% if request.args.get('library') == 'favorites' %}aria-current="page"{% endif %}>Favorites</a>
-    <button type="button" id="authBtn" data-logged-in="{{ 'true' if session.get('user_id') else 'false' }}">{{ 'Log out' if session.get('user_id') else 'Log in' }}</button>
-    <div class="language-picker">
-      <label for="language" class="language-label">Language</label>
-      <select id="language" aria-label="Language"><option value="en">English</option><option value="ms">Bahasa Melayu</option></select>
-      <fieldset id="languageOptions" class="language-segments" hidden>
-        <legend class="visually-hidden">Language</legend>
-        <label><input type="radio" name="ui-language" value="en"><span lang="en">English</span></label>
-        <label><input type="radio" name="ui-language" value="ms"><span lang="ms">Melayu</span></label>
-      </fieldset>
-    </div>
+    {{ tab('/?library=history', 'History', 'M3 12a9 9 0 1 1 2.6 6.4 M3 5v7h7 M12 7v5l3 2', request.args.get('library') == 'history', 'historyBtn') }}
+    {{ tab('/?library=favorites', 'Favorites', 'M12 20 4.5 12.5C-1 7 6 1.5 12 7c6-5.5 13 0 7.5 5.5z', request.args.get('library') == 'favorites', 'favoritesBtn') }}
   </nav>
+  <button type="button" id="authBtn" data-logged-in="{{ 'true' if session.get('user_id') else 'false' }}">{{ 'Log out' if session.get('user_id') else 'Log in' }}</button>
+  <div class="language-picker">
+    <label for="language" class="language-label">Language</label>
+    <select id="language" aria-label="Language"><option value="en">English</option><option value="ms">Bahasa Melayu</option></select>
+    <fieldset id="languageOptions" class="language-segments" hidden>
+      <legend class="visually-hidden">Language</legend>
+      <label><input type="radio" name="ui-language" value="en"><span lang="en">English</span></label>
+      <label><input type="radio" name="ui-language" value="ms"><span lang="ms">Melayu</span></label>
+    </fieldset>
+  </div>
 </header>
 <dialog id="removedPopup" class="saved-popup" aria-labelledby="removedTitle"{% if get_flashed_messages(category_filter=['removed']) %} data-removed{% endif %}>
   <h2 id="removedTitle">Removed</h2>

@@ -116,17 +116,23 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    $('favoriteBtn').addEventListener('click', async () => {
+    $('favoriteBtn').addEventListener('click', async event => {
         if (!currentRecipe) return;
         if (!loggedIn) return showAuth();
+        const button = event.currentTarget;
+        const recipe = currentRecipe;
+        button.disabled = true;
         try {
-            const favorite = !currentRecipe.favorite;
-            await api(`/api/recipes/${currentRecipe.id}/favorite`, { method: favorite ? 'POST' : 'DELETE' });
-            currentRecipe.favorite = favorite;
-            $('favoriteBtn').setAttribute('aria-pressed', String(favorite));
-            $('favoriteBtn').textContent = favorite ? 'Remove from favorites' : 'Add to favorites';
-            if (!favorite) window.showRemoved();
+            const favorite = !recipe.favorite;
+            await api(`/api/recipes/${recipe.id}/favorite`, { method: favorite ? 'POST' : 'DELETE' });
+            recipe.favorite = favorite;
+            if (currentRecipe !== recipe) return;
+            button.setAttribute('aria-pressed', String(favorite));
+            button.textContent = favorite ? 'Remove from favorites' : 'Add to favorites';
+            if (favorite) window.animateFavorite($('recipePreview'), button);
+            else window.showRemoved();
         } catch (error) { alert(error.message); }
+        finally { button.disabled = false; }
     });
 
     document.addEventListener('recipe:selected', event => showRecipe(event.detail));

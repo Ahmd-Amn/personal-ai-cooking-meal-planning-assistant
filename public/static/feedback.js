@@ -1,4 +1,36 @@
 document.addEventListener('DOMContentLoaded', () => {
+    window.animateFavorite = (card, button) => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const target = document.getElementById('favoritesBtn');
+        const anchor = button.getBoundingClientRect();
+        const end = target.getBoundingClientRect();
+        if (!end.width || anchor.bottom <= 0 || anchor.top >= window.innerHeight) return;
+        const bounds = card.getBoundingClientRect();
+        const width = Math.min(bounds.width, 216);
+        const x = Math.max(0, Math.min(bounds.left + (bounds.width - width) / 2, window.innerWidth - width));
+        const y = Math.max(0, Math.min(anchor.top, window.innerHeight - 76));
+        const tile = document.createElement('div');
+        tile.className = 'favorite-flight';
+        tile.setAttribute('aria-hidden', 'true');
+        Object.assign(tile.style, {left: `${x}px`, top: `${y}px`, width: `${width}px`});
+        tile.append(target.querySelector('svg').cloneNode(true));
+        const title = document.createElement('span');
+        title.textContent = card.querySelector('#recipeContent h1, #libraryRecipe h1')?.textContent || 'Your recipe';
+        title.setAttribute('data-user-content', '');
+        tile.append(title);
+        (button.closest('dialog[open]') || document.body).append(tile);
+        tile.animate([
+            {borderRadius: '16px', width: `${width}px`, height: '76px', transform: 'translate(0, 0)'},
+            {offset: .35, borderRadius: '50%', width: '48px', height: '48px',
+                transform: `translate(${(width - 48) / 2}px, 14px)`},
+            {borderRadius: '50%', width: '28px', height: '28px', opacity: 0,
+                transform: `translate(${end.left + end.width / 2 - x - 14}px, ${end.top + end.height / 2 - y - 14}px)`}
+        ], {duration: 620, easing: 'cubic-bezier(.25,.75,.3,1)'}).finished.then(() => {
+            tile.remove();
+            target.animate([{scale: '1'}, {scale: '1.12'}, {scale: '1'}], {duration: 180});
+        }, () => tile.remove());
+        title.animate([{opacity: 1}, {opacity: 0}], {duration: 140, fill: 'forwards'});
+    };
     window.showRemoved = () => {
         const x = window.scrollX, y = window.scrollY;
         document.getElementById('removedPopup').showModal();

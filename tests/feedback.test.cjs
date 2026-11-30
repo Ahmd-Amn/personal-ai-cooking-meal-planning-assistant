@@ -24,6 +24,7 @@ for (const reducedMotion of [false, true]) {
         }
     });
     handlers.DOMContentLoaded();
+    if (reducedMotion) window.animateFavorite(null, null);
     assert.deepEqual(calls, [
         ['tabindex', '-1'], ['focus', true],
         ['scroll', reducedMotion ? 'instant' : 'smooth', 'center']
