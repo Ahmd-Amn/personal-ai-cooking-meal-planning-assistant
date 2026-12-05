@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             attributes.set(element,saved);
         }
-        observer.observe(document.body, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['aria-label','data-confirm','placeholder']});
+        if (language === 'ms') observer.observe(document.body, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['aria-label','data-confirm','placeholder']});
     }
     const observer = new MutationObserver(refresh);
     selector.onchange = () => {

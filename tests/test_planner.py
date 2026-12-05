@@ -10,6 +10,14 @@ class PlannerTest(unittest.TestCase):
         self.assertEqual(eligible('Breakfast', 'gluten'), ['apple_rice'])
         self.assertNotIn('peas', eligible('Dinner', 'WHEAT'))
 
+    def test_mixed_menu_and_exclusions(self):
+        self.assertIn('chicken_rice', eligible('Lunch', ''))
+        self.assertIn('egg_toast', eligible('Breakfast', ''))
+        self.assertNotIn('tuna_potato', eligible('Lunch', 'seafood'))
+        self.assertNotIn('beef_noodles', eligible('Dinner', 'meat'))
+        self.assertNotIn('yogurt', eligible('Snack', 'dairy'))
+        self.assertEqual(set(eligible('Dinner', 'vegetarian')), {'beans', 'lentils', 'chickpeas', 'peas'})
+
     def test_generate_swap_save(self):
         client = app.test_client()
         self.assertEqual(client.get('/planner').status_code, 401)
@@ -18,7 +26,7 @@ class PlannerTest(unittest.TestCase):
         sql = Mock()
         sql.return_value.fetchall.return_value = []
         sql.return_value.lastrowid = 1
-        with patch.dict(app.extensions, planner_db=(Mock(), sql)), patch('planner.genai.Client') as ai:
+        with patch.dict(app.extensions, planner_db=(Mock(), sql)), patch('google.genai.Client') as ai:
             ai.return_value.__enter__.return_value.models.generate_content.return_value.text = '["berry_oats","beans","lentils"]'
             params = dict(action='generate', goal='Maintain weight', days='1')
             self.assertEqual(client.post('/planner', data=params).status_code, 403)
@@ -74,7 +82,7 @@ class PlannerTest(unittest.TestCase):
 
     def test_multilingual_exclusions(self):
         from planner import translate_exclusions
-        with patch('planner.genai.Client') as ai:
+        with patch('google.genai.Client') as ai:
             ai.return_value.__enter__.return_value.models.generate_content.return_value.text = '["wheat", "oats"]'
             translated = translate_exclusions('tepung gandum\n燕麦')
             self.assertNotIn('peas', eligible('Dinner', translated))
@@ -92,7 +100,7 @@ class PlannerTest(unittest.TestCase):
         sql.return_value.fetchall.return_value = []
         sql.return_value.lastrowid = 1
         data = dict(action='generate',token='token',days='1',goal='Maintain weight',exclude='tepung gandum')
-        with patch.dict(app.extensions, planner_db=(Mock(),sql)), patch('planner.genai.Client') as ai:
+        with patch.dict(app.extensions, planner_db=(Mock(),sql)), patch('google.genai.Client') as ai:
             generate = ai.return_value.__enter__.return_value.models.generate_content
             generate.side_effect = [ServerError(504, {'error':{'message':'timeout'}}), Mock(text='["wheat"]')]
             response = client.post('/planner',data=data,follow_redirects=True)
@@ -134,7 +142,7 @@ class PlannerTest(unittest.TestCase):
             state.update(user_id=9,csrf_token='token')
         sql = Mock()
         sql.return_value.fetchall.return_value = []
-        with patch.dict(app.extensions, planner_db=(Mock(),sql)), patch('planner.genai.Client') as ai:
+        with patch.dict(app.extensions, planner_db=(Mock(),sql)), patch('google.genai.Client') as ai:
             generate = ai.return_value.__enter__.return_value.models.generate_content
             for goal in ('Maintain weight','Muscle gain'):
                 with self.subTest(goal=goal):
@@ -156,7 +164,7 @@ class PlannerTest(unittest.TestCase):
         with client.session_transaction() as state:
             state.update(user_id=9,csrf_token='token')
         sql = Mock()
-        with patch.dict(app.extensions, planner_db=(Mock(),sql)), patch('planner.genai.Client') as ai:
+        with patch.dict(app.extensions, planner_db=(Mock(),sql)), patch('google.genai.Client') as ai:
             ai.return_value.__enter__.return_value.models.generate_content.return_value.text='[]'
             response = client.post('/planner',data=dict(action='generate',token='token',
                                    days='1',goal='Muscle gain',exclude='unclear item'))
@@ -173,7 +181,7 @@ class PlannerTest(unittest.TestCase):
         sql.return_value.fetchall.return_value = []
         data = dict(action='generate',token='token',days='1',goal='Maintain weight',
                     preferences='Masakan Malaysia\nCepat disediakan\n少油')
-        with patch.dict(app.extensions, planner_db=(Mock(),sql)), patch('planner.genai.Client') as ai:
+        with patch.dict(app.extensions, planner_db=(Mock(),sql)), patch('google.genai.Client') as ai:
             generate = ai.return_value.__enter__.return_value.models.generate_content
             generate.return_value.text='["beans","lentils","berry_oats"]'
             response = client.post('/planner',data=data,follow_redirects=True)
@@ -195,7 +203,7 @@ class PlannerTest(unittest.TestCase):
         sql = Mock()
         sql.return_value.fetchall.return_value=[]
         data=dict(action='generate',token='token',days='1',goal='Maintain weight',exclude='tepung gandum')
-        with patch.dict(app.extensions,planner_db=(Mock(),sql)),patch('planner.genai.Client') as ai:
+        with patch.dict(app.extensions,planner_db=(Mock(),sql)),patch('google.genai.Client') as ai:
             generate=ai.return_value.__enter__.return_value.models.generate_content
             generate.side_effect=[ClientError(429,{'error':{'message':'quota'}}),Mock(text='["wheat"]')]
             response=client.post('/planner',data=data)

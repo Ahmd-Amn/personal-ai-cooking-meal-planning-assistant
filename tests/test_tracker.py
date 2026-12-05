@@ -12,7 +12,7 @@ class TrackerTest(unittest.TestCase):
             state.update(user_id=12, csrf_token='token')
         query = Mock()
         query.return_value.fetchall.return_value = []
-        with patch.dict(app.extensions, planner_db=(Mock(), query)), patch('tracker.genai.Client') as ai:
+        with patch.dict(app.extensions, planner_db=(Mock(), query)), patch('google.genai.Client') as ai:
             ai.return_value.__enter__.return_value.models.generate_content.return_value.text = '{"portion":"1 cup rice, 1 chicken piece, 1 glass Milo","kcal":700,"protein_g":25,"carbs_g":90,"fat_g":20}'
             data = dict(action='estimate', token='token', meal_name='nasi putih, kari ayam, air milo')
             response = client.post('/tracker', data=data)
@@ -52,9 +52,9 @@ class TrackerTest(unittest.TestCase):
             state.update(user_id=1, csrf_token='token')
         query = Mock()
         query.return_value.fetchall.return_value = []
-        with patch.dict(app.extensions, planner_db=(Mock(), query)), patch('tracker.genai.Client') as ai:
+        with patch.dict(app.extensions, planner_db=(Mock(), query)), patch('google.genai.Client') as ai:
             generate = ai.return_value.__enter__.return_value.models.generate_content
-            from tracker import TimeoutException, NetworkError
+            from ai_dependencies import TimeoutException, NetworkError
             failures = [ServerError(code, {'error': {'message': 'unavailable'}}) for code in (500, 502, 503, 504)]
             failures.extend([TimeoutException('timeout'), NetworkError('network unavailable')])
             for failure in failures:
@@ -79,7 +79,7 @@ class TrackerTest(unittest.TestCase):
             state.update(user_id=1, csrf_token='token')
         query = Mock()
         query.return_value.fetchall.return_value = []
-        with patch.dict(app.extensions, planner_db=(Mock(), query)), patch('tracker.genai.Client') as ai:
+        with patch.dict(app.extensions, planner_db=(Mock(), query)), patch('google.genai.Client') as ai:
             ai.return_value.__enter__.return_value.models.generate_content.return_value.text = '{"portion":"1 serving","kcal":100,"protein_g":1,"carbs_g":20,"fat_g":2}'
             for items in ('nasi putih', 'air milo', 'nasi putih\nair milo'):
                 with self.subTest(items=items):

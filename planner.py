@@ -5,12 +5,6 @@ import re
 from itertools import product
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, session, url_for
-from google import genai
-from google.genai.errors import ServerError, ClientError
-try:
-    from httpx import TimeoutException, NetworkError
-except ImportError:
-    from httpx2 import TimeoutException, NetworkError
 from feedback import AI_ERROR, AI_RATE_ERROR, form_errors
 
 planner = Blueprint('planner', __name__)
@@ -25,10 +19,18 @@ MEALS = {
     'peas': ('Green pea pasta', '90 g dry wheat pasta, 150 g green peas, 1 tsp olive oil, lemon', 'Boil pasta following packet instructions. Cook peas until tender. Drain and toss with oil and lemon juice.', (500, 20, 86, 8)),
     'banana': ('Banana', '1 banana', 'Peel and serve.', (105, 1, 27, 0)),
     'apple': ('Fresh apple', '1 apple', 'Wash, core and slice.', (95, 0, 25, 0)),
+    'egg_toast': ('Eggs on toast', '2 eggs, 2 slices whole wheat bread, 1 tomato, 1 tsp olive oil', 'Scramble eggs in oil until firm. Toast bread and serve with sliced tomato.', (375, 21, 35, 17)),
+    'chicken_rice': ('Chicken and broccoli rice', '120 g cooked chicken breast, 180 g cooked brown rice, 100 g broccoli, 1 tsp olive oil', 'Steam broccoli until tender. Heat chicken and rice until steaming throughout, then toss with broccoli and oil.', (475, 45, 48, 11)),
+    'tuna_potato': ('Tuna and potato salad', '120 g drained canned tuna fish, 250 g potatoes, 1 tomato, 2 tsp olive oil', 'Boil diced potatoes until tender and drain. Fold in flaked tuna, diced tomato and oil.', (435, 37, 49, 11)),
+    'beef_noodles': ('Beef and cabbage noodles', '100 g cooked lean beef, 75 g dry wheat noodles, 100 g cabbage, 1 tsp olive oil', 'Boil noodles following packet timings. Stir-fry shredded cabbage and sliced beef in oil until steaming throughout, then toss with noodles.', (550, 40, 60, 17)),
+    'yogurt': ('Banana yogurt', '170 g plain Greek yogurt (milk), 1 small banana', 'Slice banana and spoon over yogurt.', (195, 18, 29, 1)),
 }
-SLOTS = {'Breakfast': ['berry_oats', 'apple_rice'], 'Lunch': ['beans', 'lentils', 'chickpeas', 'peas'],
-         'Dinner': ['beans', 'lentils', 'chickpeas', 'peas'], 'Snack': ['apple', 'banana']}
-ALIASES = {'gluten': ['wheat', 'oats'], 'wheat': ['wheat'], 'legume': ['beans', 'lentils', 'peas'],
+MAIN_MEALS = ['chicken_rice', 'beans', 'tuna_potato', 'lentils', 'beef_noodles', 'chickpeas', 'peas']
+SLOTS = {'Breakfast': ['berry_oats', 'apple_rice', 'egg_toast'], 'Lunch': MAIN_MEALS,
+         'Dinner': MAIN_MEALS, 'Snack': ['apple', 'banana', 'yogurt']}
+ALIASES = {'meat': ['beef', 'chicken'], 'poultry': ['chicken'], 'red meat': ['beef'],
+           'seafood': ['tuna'], 'dairy': ['milk'], 'vegetarian': ['beef', 'chicken', 'tuna'],
+           'vegan': ['beef', 'chicken', 'tuna', 'egg', 'milk'], 'gluten': ['wheat', 'oats'], 'wheat': ['wheat'], 'legume': ['beans', 'lentils', 'peas'],
            'pulse': ['beans', 'lentils', 'peas'], 'garbanzo': ['chickpeas'], 'gram': ['chickpeas']}
 
 
@@ -44,6 +46,7 @@ def eligible(slot, exclusions):
 
 def planner_content(client, prompt, config):
     from flask import current_app
+    from ai_dependencies import ServerError, ClientError, TimeoutException, NetworkError
     for model in ('gemini-3.8-flash', 'gemini-3.5-flash-lite'):
         try:
             reply = client.models.generate_content(model=model, contents=prompt, config=config)
@@ -69,6 +72,7 @@ def translate_exclusions(text):
     known = ' '.join(' '.join(meal[:3]) for meal in MEALS.values()).casefold()
     if all(item.casefold() in known or item.casefold() in ALIASES for item in items):
         return ','.join(items)
+    from google import genai
     with genai.Client(http_options={'timeout': 10000, 'retry_options': {'attempts': 1}}) as client:
         reply = planner_content(client,
             prompt=('Translate ingredient exclusions from any language to English. '
@@ -167,6 +171,7 @@ def page():
                                                       for key in options}, preferences=notes),
                                          ensure_ascii=False, separators=(',', ':')))
                     try:
+                        from google import genai
                         with genai.Client(http_options={'timeout': 2500, 'retry_options': {'attempts': 1}}) as client:
                             reply = planner_content(client, prompt,
                                 config={'response_mime_type': 'application/json', 'max_output_tokens': 256})

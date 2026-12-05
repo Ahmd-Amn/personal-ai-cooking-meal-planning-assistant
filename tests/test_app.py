@@ -7,7 +7,7 @@ from google.genai.errors import ServerError
 
 os.environ['SECRET_KEY'] = 'test-only-secret'
 
-from app import app, db, init_db, query, recipe_view  # noqa: E402
+from app import app, db, db_tls_context, init_db, query, recipe_view  # noqa: E402
 
 
 @unittest.skipUnless(
@@ -44,7 +44,7 @@ class AppTest(unittest.TestCase):
     def test_auth_history_favorites_and_owner_scope(self):
         self.assertEqual(self._post('/auth/register', {'email': 'a@example.com', 'password': 'long-password-a'}).status_code, 201)
         self.csrf = self._token(self.client)
-        with patch('app.genai.Client') as client:
+        with patch('google.genai.Client') as client:
             client.return_value.__enter__.return_value = client.return_value
             client.return_value.models.generate_content.return_value.text = json.dumps(dict(title='Rice', ingredients=['rice'], steps=['Cook.']))
             made = self._post('/api/recipe', {'ingredients': 'carrots'})
@@ -68,7 +68,7 @@ class AppTest(unittest.TestCase):
     def test_bad_input_and_login(self):
         self.assertEqual(self._post('/auth/register', {'email': 'bad', 'password': 'short'}).status_code, 400)
         self.assertEqual(self._post('/auth/login', {'email': 'missing@example.com', 'password': 'wrong'}).status_code, 401)
-        with patch('app.genai.Client') as client:
+        with patch('google.genai.Client') as client:
             client.return_value.__enter__.return_value = client.return_value
             client.return_value.models.generate_content.return_value.text = json.dumps(dict(title='Rice', ingredients=['rice'], steps=['Cook.']))
             response = self._post('/api/recipe', {'ingredients': 'rice'})
@@ -84,7 +84,7 @@ class AppTest(unittest.TestCase):
         self.assertEqual(self._post('/auth/login', {'email': 'c@example.com', 'password': 'long-password-c'}).status_code, 200)
 
     def test_busy_model_uses_flash_lite(self):
-        with patch('app.genai.Client') as client:
+        with patch('google.genai.Client') as client:
             client.return_value.__enter__.return_value = client.return_value
             generate = client.return_value.models.generate_content
             generate.side_effect = [ServerError(503, {'error': {'message': 'busy'}}), type('Reply', (), {'text': json.dumps(dict(title='Rice', ingredients=['rice'], steps=['Cook.']))})()]
@@ -104,9 +104,14 @@ class DeploymentTest(unittest.TestCase):
     def test_tidb_connection_uses_tls(self):
         settings = {'MYSQL_HOST': 'example.tidbcloud.com', 'MYSQL_PORT': '4000',
                     'MYSQL_USER': 'chef', 'MYSQL_PASSWORD': 'secret', 'MYSQL_DATABASE': 'ai_chef'}
+        db_tls_context.cache_clear()
+        self.addCleanup(db_tls_context.cache_clear)
         with patch.dict(os.environ, settings), patch('app.ssl.create_default_context') as tls, patch('app.pymysql.connect') as connect:
-            with app.app_context():
-                db()
+            for _ in range(2):
+                with app.app_context():
+                    db()
+            tls.assert_called_once()
+            self.assertEqual(connect.call_count, 2)
             self.assertEqual(connect.call_args.kwargs['host'], settings['MYSQL_HOST'])
             self.assertIs(connect.call_args.kwargs['ssl'], tls.return_value)
 

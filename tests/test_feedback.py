@@ -23,7 +23,7 @@ class FeedbackTest(unittest.TestCase):
             self.assertEqual(response.status_code, 400)
             self.assertIn(b'fieldErrors', response.data)
             self.assertIn(b'kcal', response.data)
-            with patch('tracker.genai.Client', side_effect=RuntimeError('outage')):
+            with patch('google.genai.Client', side_effect=RuntimeError('outage')):
                 response = client.post('/tracker', data=dict(action='estimate', token='test', meal_name='rice'))
             self.assertEqual(response.status_code, 502)
             self.assertIn(AI_ERROR.encode(), response.data)
@@ -44,7 +44,7 @@ class FeedbackTest(unittest.TestCase):
         client = app.test_client()
         with client.session_transaction() as state:
             state['csrf_token']='token'
-        with patch('app.genai.Client') as ai:
+        with patch('google.genai.Client') as ai:
             generate=ai.return_value.__enter__.return_value.models.generate_content
             generate.side_effect=ClientError(429,{'error':{'message':'quota'}})
             response=client.post('/api/recipe',json={'ingredients':'rice'},headers={'X-CSRF-Token':'token'})
@@ -56,7 +56,7 @@ class FeedbackTest(unittest.TestCase):
             state['user_id']=1
         query=Mock()
         query.return_value.fetchall.return_value=[]
-        with patch.dict(app.extensions,planner_db=(Mock(),query)),patch('tracker.genai.Client') as ai:
+        with patch.dict(app.extensions,planner_db=(Mock(),query)),patch('google.genai.Client') as ai:
             generate=ai.return_value.__enter__.return_value.models.generate_content
             generate.side_effect=ClientError(429,{'error':{'message':'quota'}})
             response=client.post('/tracker',data=dict(action='estimate',token='token',meal_name='air milo'))

@@ -7,10 +7,10 @@
   {% endmacro %}
   <nav class="primary-tabs" aria-label="Main navigation">
     {{ tab('/', 'Recipes', 'M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z M9 21v-7h6v7', request.path == '/' and not request.args.get('library')) }}
-    {% if session.get('user_id') %}
+    {% if not session.get('user_id') %}<template id="accountTabs">{% endif %}
     {{ tab('/planner', 'Planner', 'M4 6h16v15H4z M4 10h16 M8 3v5 M16 3v5 M8 14h3 M13 14h3', request.path == '/planner') }}
     {{ tab('/tracker', 'Tracker', 'M4 4v16h16 M8 16v-4 M13 16V8 M18 16V5', request.path == '/tracker') }}
-    {% endif %}
+    {% if not session.get('user_id') %}</template>{% endif %}
     {{ tab('/?library=history', 'History', 'M3 12a9 9 0 1 1 2.6 6.4 M3 5v7h7 M12 7v5l3 2', request.args.get('library') == 'history', 'historyBtn') }}
     {{ tab('/?library=favorites', 'Favorites', 'M12 20 4.5 12.5C-1 7 6 1.5 12 7c6-5.5 13 0 7.5 5.5z', request.args.get('library') == 'favorites', 'favoritesBtn') }}
   </nav>

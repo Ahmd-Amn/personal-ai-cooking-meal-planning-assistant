@@ -5,12 +5,6 @@ import secrets
 
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, session, url_for
 
-from google import genai
-from google.genai.errors import ServerError, ClientError
-try:
-    from httpx import TimeoutException, NetworkError
-except ImportError:
-    from httpx2 import TimeoutException, NetworkError
 from feedback import AI_ERROR, AI_RATE_ERROR, form_errors
 
 tracker = Blueprint('tracker', __name__)
@@ -47,6 +41,7 @@ def page():
             if not name or len(name) > 500 or len(portion) > 200:
                 abort(400)
             try:
+                from ai_dependencies import genai, ServerError, ClientError, TimeoutException, NetworkError
                 with genai.Client(http_options={'timeout': 15000, 'retry_options': {'attempts': 1}}) as client:
                     language = 'Bahasa Melayu' if request.cookies.get('language') == 'ms' else 'English'
                     prompt = (

@@ -82,7 +82,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 method: 'POST', body: JSON.stringify({ email: $('email').value, password: $('password').value })
             });
             csrf = data.csrf_token;
-            location.reload();
+            document.querySelector('meta[name="csrf-token"]').content = csrf;
+            loggedIn = true;
+            $('authBtn').dataset.loggedIn = 'true';
+            $('authBtn').textContent = 'Log out';
+            const tabs = $('accountTabs');
+            tabs.replaceWith(tabs.content);
+            $('authForm').reset();
+            $('authPanel').close();
+            const library = new URLSearchParams(location.search).get('library');
+            if (library === 'history' || library === 'favorites') $(library + 'Btn').click();
         } catch (error) {
             $('authError').textContent = error.message;
             window.focusSubmissionError($('authError'));

@@ -26,7 +26,7 @@ Signed-in users can create a one-day or seven-day plan with breakfast, lunch, di
 - Exclude ingredients and add cuisine, budget, or pantry preferences.
 - Swap meals, review estimated daily nutrition, and save plans for later.
 
-The planner selects from a small collection of plant-based recipes. Basic plans are assembled locally, while AI helps rank recipes for optional preferences. Calorie targets select the closest available menu. Exclusions can be entered one per line in a preferred language. AI translates unfamiliar names before ingredient matching; translated exclusions also apply to meal swaps.
+The planner selects from a collection of recipes with meat, fish, eggs, dairy and plant-based options. Basic plans are assembled locally, while AI helps rank recipes for optional preferences. Calorie targets select the closest available menu. Exclusions can be entered one per line in a preferred language. AI translates unfamiliar names before ingredient matching; translated exclusions also apply to meal swaps.
 
 ### Track meals and estimated nutrition
 

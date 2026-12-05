@@ -37,7 +37,7 @@
 <div class="ingredient-editor"><div class="ingredient-numbers" aria-hidden="true">•</div><textarea id="preferences" data-numbered="bullets" name="preferences" rows="4" wrap="off" maxlength="180" placeholder="Malaysian dishes&#10;Budget-friendly&#10;Quick to prepare" aria-describedby="preferencesHelp">{{ settings.get('preferences', '') }}</textarea></div>
 <span id="preferencesHelp" class="field-hint">Use any language. Enter one preference per line; press Enter for the next bullet.</span></label>
 <p class="field-hint full-width">Your calorie target selects the closest available menu. Actual totals appear in your plan.</p></div></details>
-<p class="form-note">Recipes are plant-based. Check ingredients, packaging and cross-contact risks for every allergy. Nutrition values are estimates for one serving. Discuss medical dietary needs with a dietitian.</p>
+<p class="form-note">Meals can include meat, fish, eggs, dairy and plant-based foods. Check ingredients, packaging and cross-contact risks for every allergy. Nutrition values are estimates for one serving. Discuss medical dietary needs with a dietitian.</p>
 <div class="form-actions gap-4"><button class="btn btn-primary" name="action" value="generate">Generate plan</button></div></form>
 {% if draft %}<div id="planResult" {% if plan_ready %}data-scroll-result{% endif %}><h2 id="planResultHeading" tabindex="-1">{{ draft.goal }}</h2>
 {% if draft.calories %}<p>Requested daily intake {{ draft.calories }} kcal</p>{% endif %}
