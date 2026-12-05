@@ -424,6 +424,24 @@ img{max-width:100%}
 .saved-popup h2{font-family:'Playfair Display',serif;font-size:32px;margin:0 0 24px}
 .saved-popup form{margin:0}
 .saved-popup button{min-height:48px;width:100%;border-radius:8px}
+.delete-confirmation {
+  width: min(420px, calc(100% - 32px));
+  padding: clamp(20px, 5vw, 32px);
+  border-radius: 12px;
+}
+.delete-confirmation h2 {
+  margin: 0 0 8px;
+  color: var(--forest);
+  font: 600 1.625rem 'Playfair Display', serif;
+}
+.delete-confirmation p { margin: 0 0 24px; color: var(--muted); overflow-wrap: anywhere; }
+.delete-confirmation form { display: flex; justify-content: flex-end; gap: 8px; margin: 0; }
+.delete-confirmation button { border-radius: 8px; font-weight: 700; }
+.delete-confirmation button[value="cancel"] { background: var(--cream); color: var(--forest); }
+.delete-confirmation button:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
+@media (max-width: 600px) {
+  .delete-confirmation button { flex: 1; padding-inline: 8px; }
+}
 .calculating-popup{width:min(320px,calc(100% - 36px));padding:36px 28px;border-radius:14px;text-align:center}
 .calculating-spinner{display:inline-block;width:40px;height:40px;border:3px solid var(--line);border-top-color:var(--forest);border-radius:50%;animation:spin .85s linear infinite}
 .calculating-popup p{margin:18px 0 0;color:var(--forest);font-size:17px;font-weight:600}

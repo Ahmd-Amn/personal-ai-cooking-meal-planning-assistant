@@ -27,10 +27,28 @@
 {% include 'cooking.html' %}
 </main><footer><span class="project-name" translate="no">Personal AI Cooking &amp; Meal-Planning Assistant</span> <span>Your everyday kitchen.</span></footer>
 </div>
+<dialog id="deleteConfirmation" class="delete-confirmation" aria-labelledby="deleteTitle" aria-describedby="deleteMessage">
+    <h2 id="deleteTitle">Confirm deletion</h2>
+    <p id="deleteMessage"></p>
+    <form method="dialog">
+        <button value="cancel" autofocus>Cancel</button>
+        <button value="delete">Delete</button>
+    </form>
+</dialog>
 <script>
+const confirmation = document.getElementById('deleteConfirmation');
+let deleteButton;
 document.addEventListener('click', event => {
     const button = event.target.closest('[data-confirm]');
-    if (button && !confirm(button.dataset.confirm)) event.preventDefault();
+    if (!button) return;
+    event.preventDefault();
+    deleteButton = button;
+    confirmation.returnValue = '';
+    document.getElementById('deleteMessage').textContent = button.dataset.confirm;
+    confirmation.showModal();
+});
+confirmation.addEventListener('close', () => {
+    if (confirmation.returnValue === 'delete') deleteButton.form.requestSubmit(deleteButton);
 });
 document.getElementById('authBtn').onclick = async () => {
     if (document.getElementById('authBtn').dataset.loggedIn !== 'true') { location.href = '/'; return; }
