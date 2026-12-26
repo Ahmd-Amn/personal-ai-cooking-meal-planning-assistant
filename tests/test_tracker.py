@@ -65,6 +65,21 @@ class TrackerTest(unittest.TestCase):
                     self.assertEqual(response.status_code, 200)
                     self.assertEqual([call.kwargs['model'] for call in generate.call_args_list],
                                      ['gemini-3.8-flash', 'gemini-3.5-flash-lite'])
+            valid = '{"portion":"1 cup rice","kcal":200,"protein_g":4,"carbs_g":45,"fat_g":1}'
+            generate.side_effect = [
+                ServerError(504, {'error': {'message': 'timeout'}}),
+                Mock(text=f'[{valid}]'),
+            ]
+            data = dict(action='estimate', token='token', meal_name='rice')
+            response = client.post('/tracker', data=data)
+            self.assertIn(b'Review your estimate', response.data)
+
+            for invalid in (None, 'null', '[]', f'[{valid},{valid}]', '{}'):
+                with self.subTest(invalid=invalid):
+                    generate.side_effect = [Mock(text=invalid), Mock(text=valid)]
+                    response = client.post('/tracker', data=data)
+                    self.assertIn(b'Review your estimate', response.data)
+
             generate.reset_mock()
             generate.side_effect = [ServerError(504, {'error': {'message': 'timeout'}}),
                                     ServerError(503, {'error': {'message': 'busy'}})]
