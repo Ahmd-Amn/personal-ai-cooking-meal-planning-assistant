@@ -60,6 +60,11 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) { alert(error.message); }
     });
 
+    const returnToPlanner = new URLSearchParams(location.search).get('next') === 'planner';
+    if (returnToPlanner && !loggedIn) {
+        showAuth();
+    }
+
     $('authSwitch').addEventListener('click', () => {
         registering = !registering;
         $('authTitle').textContent = registering ? 'Create an account' : 'Log in';
@@ -90,6 +95,11 @@ document.addEventListener('DOMContentLoaded', () => {
             tabs.replaceWith(tabs.content);
             $('authForm').reset();
             $('authPanel').close();
+            if (returnToPlanner) {
+                location.replace('/planner');
+                return;
+            }
+
             const library = new URLSearchParams(location.search).get('library');
             if (library === 'history' || library === 'favorites') $(library + 'Btn').click();
         } catch (error) {

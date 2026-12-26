@@ -113,6 +113,8 @@ def page():
     db, query = current_app.extensions['planner_db']
     user = session.get('user_id')
     if not user:
+        if request.method in ('GET', 'HEAD'):
+            return redirect(url_for('home', next='planner'))
         abort(401)
     draft = session.get('meal_draft')
     error = None

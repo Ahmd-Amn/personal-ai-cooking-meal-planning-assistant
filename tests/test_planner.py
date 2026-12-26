@@ -18,9 +18,15 @@ class PlannerTest(unittest.TestCase):
         self.assertNotIn('yogurt', eligible('Snack', 'dairy'))
         self.assertEqual(set(eligible('Dinner', 'vegetarian')), {'beans', 'lentils', 'chickpeas', 'peas'})
 
+    def test_signed_out_planner_opens_login_for_page_requests_only(self):
+        client = app.test_client()
+        response = client.get('/planner')
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.location, '/?next=planner')
+        self.assertEqual(client.post('/planner').status_code, 401)
+
     def test_generate_swap_save(self):
         client = app.test_client()
-        self.assertEqual(client.get('/planner').status_code, 401)
         with client.session_transaction() as state:
             state.update(user_id=9, csrf_token='token')
         sql = Mock()
