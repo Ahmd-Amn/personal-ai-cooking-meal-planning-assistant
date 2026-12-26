@@ -2,6 +2,7 @@ from datetime import date, timedelta
 import json
 import math
 import secrets
+import traceback
 
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, session, url_for
 
@@ -67,8 +68,16 @@ def page():
                     raise ValueError()
                 preview = dict(name=name, portion=assumed, values=values)
             except Exception as failure:
-                current_app.logger.warning('Nutrition estimate failed: type=%s code=%s',
-                                           type(failure).__name__, getattr(failure, 'code', None))
+                # Log the failure location without exposing meal data in exception messages.
+                frame = traceback.extract_tb(failure.__traceback__, limit=-1)[0]
+                current_app.logger.warning(
+                    'Nutrition estimate failed: type=%s code=%s at %s:%s in %s',
+                    type(failure).__name__,
+                    getattr(failure, 'code', None),
+                    frame.filename,
+                    frame.lineno,
+                    frame.name,
+                )
                 error = AI_RATE_ERROR if getattr(failure, 'code', None) == 429 else AI_ERROR
                 status_code = 429 if getattr(failure, 'code', None) == 429 else 502
         elif action == 'save_custom':
